@@ -104,12 +104,28 @@ class T9InputService : InputMethodService() {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
         val ic = currentInputConnection
-        if (ic == null || passThrough || !Prefs.enabled(this)) {
+        if (ic == null || !Prefs.enabled(this)) {
             return super.onKeyDown(keyCode, event)
         }
         // never touch shortcuts like Ctrl+C, Alt+Tab, Shift+digit
         if (event.isCtrlPressed || event.isAltPressed || event.isMetaPressed || event.isShiftPressed) {
             finishPending()
+            return super.onKeyDown(keyCode, event)
+        }
+
+        // remote buttons chosen for Backspace / Enter / Case
+        val act = Prefs.actionFor(this, keyCode)
+        if (act != Prefs.ACT_NONE) {
+            consumedKeys.add(keyCode)
+            when (act) {
+                Prefs.ACT_DEL -> doBackspace()
+                Prefs.ACT_ENTER -> if (event.repeatCount == 0) doEnter()
+                Prefs.ACT_CASE -> if (event.repeatCount == 0) cycleCase()
+            }
+            return true
+        }
+
+        if (passThrough) {
             return super.onKeyDown(keyCode, event)
         }
 
@@ -161,6 +177,36 @@ class T9InputService : InputMethodService() {
         in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> k - KeyEvent.KEYCODE_0
         in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9 -> k - KeyEvent.KEYCODE_NUMPAD_0
         else -> null
+    }
+
+    // ---------- Backspace / Enter ----------
+
+    private fun doBackspace() {
+        if (pendingDigit >= 0) {
+            cancelPending()
+        } else {
+            sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+        }
+    }
+
+    private fun doEnter() {
+        finishPending()
+        val ei = currentInputEditorInfo
+        val ic = currentInputConnection
+        if (ei == null || ic == null) {
+            sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
+            return
+        }
+        val imeAction = ei.imeOptions and EditorInfo.IME_MASK_ACTION
+        val noEnterAction = (ei.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0
+        if (!noEnterAction &&
+            imeAction != EditorInfo.IME_ACTION_NONE &&
+            imeAction != EditorInfo.IME_ACTION_UNSPECIFIED
+        ) {
+            ic.performEditorAction(imeAction)   // Search / Go / Done / Send
+        } else {
+            sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)  // new line
+        }
     }
 
     // ---------- multi-tap engine ----------
@@ -244,7 +290,7 @@ class T9InputService : InputMethodService() {
     }
 
     private fun updateStatus() {
-        statusView?.text = "Jio T9  |  case: ${caseLabel()}  |  # = change case"
+        statusView?.text = "Jio T9  |  case: ${caseLabel()}"
     }
 
     companion object {
