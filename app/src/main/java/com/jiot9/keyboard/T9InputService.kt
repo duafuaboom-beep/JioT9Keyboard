@@ -11,8 +11,6 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
 import android.view.inputmethod.InputMethodManager
-import android.widget.Button
-import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 
@@ -49,29 +47,19 @@ class T9InputService : InputMethodService() {
     // ---------- lifecycle ----------
 
     override fun onCreateInputView(): View {
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(24, 16, 24, 16)
-            setBackgroundColor(Color.parseColor("#222222"))
-        }
         val tv = TextView(this).apply {
             setTextColor(Color.WHITE)
-            textSize = 16f
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        }
-        val btn = Button(this).apply {
-            text = "Switch keyboard"
-            isAllCaps = false
+            textSize = 12f
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.parseColor("#222222"))
+            setPadding(0, 8, 0, 8)
             setOnClickListener {
                 (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).showInputMethodPicker()
             }
         }
-        row.addView(tv)
-        row.addView(btn)
         statusView = tv
         updateStatus()
-        return row
+        return tv
     }
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
@@ -113,7 +101,7 @@ class T9InputService : InputMethodService() {
             return super.onKeyDown(keyCode, event)
         }
 
-        // remote buttons chosen for Backspace / Enter / Case
+        // remote buttons chosen for Backspace / Enter / Case / Symbols
         val act = Prefs.actionFor(this, keyCode)
         if (act != Prefs.ACT_NONE) {
             consumedKeys.add(keyCode)
@@ -121,6 +109,7 @@ class T9InputService : InputMethodService() {
                 Prefs.ACT_DEL -> doBackspace()
                 Prefs.ACT_ENTER -> if (event.repeatCount == 0) doEnter()
                 Prefs.ACT_CASE -> if (event.repeatCount == 0) cycleCase()
+                Prefs.ACT_SYMBOL -> if (event.repeatCount == 0) multiTap(SYMBOL_ID, Prefs.symbols(this))
             }
             return true
         }
@@ -212,8 +201,11 @@ class T9InputService : InputMethodService() {
     // ---------- multi-tap engine ----------
 
     private fun tap(digit: Int) {
+        multiTap(digit, Prefs.mapping(this, digit))
+    }
+
+    private fun multiTap(id: Int, chars: String) {
         val ic = currentInputConnection ?: return
-        val chars = Prefs.mapping(this, digit)
         if (chars.isEmpty()) return
 
         // single-character mapping (e.g. Space) is committed immediately
@@ -225,11 +217,11 @@ class T9InputService : InputMethodService() {
             return
         }
 
-        if (pendingDigit == digit) {
+        if (pendingDigit == id) {
             pendingIndex = (pendingIndex + 1) % chars.length
         } else {
             finishPending()
-            pendingDigit = digit
+            pendingDigit = id
             pendingIndex = 0
             pendingUpper = decideUpper(ic)
         }
@@ -295,5 +287,6 @@ class T9InputService : InputMethodService() {
 
     companion object {
         private const val LONG_PRESS_MS = 600L
+        private const val SYMBOL_ID = 100
     }
 }
