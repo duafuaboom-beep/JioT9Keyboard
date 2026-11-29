@@ -39,7 +39,7 @@ class MainActivity : Activity() {
         setContentView(scroll)
         scroll.requestFocus() // so no text box grabs the remote keys at start
 
-        root.addView(label("Jio T9 Keyboard", 24f))
+        root.addView(label("Key Mapper", 24f))
 
         status = label("", 15f)
         root.addView(status)
@@ -47,8 +47,8 @@ class MainActivity : Activity() {
         root.addView(button("1. Enable keyboard in Android settings") {
             startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
         })
-        root.addView(button("2. Switch to Jio T9 Keyboard") { imm.showInputMethodPicker() })
-        root.addView(button("Remote app buttons (Netflix, YouTube...)") {
+        root.addView(button("2. Switch to Key Mapper keyboard") { imm.showInputMethodPicker() })
+        root.addView(button("Remote app buttons (open apps)") {
             startActivity(Intent(this, ShortcutsActivity::class.java))
         })
 
