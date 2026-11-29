@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- console window -->
+    <path
+        android:fillColor="#1A4590"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineJoin="round"
+        android:pathData="M30,36H78V70H30Z" />
+
+    <!-- title bar divider -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.6"
+        android:pathData="M30,44H78" />
+
+    <!-- title bar dots -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M35,40m-1.3,0a1.3,1.3 0 1,0 2.6,0a1.3,1.3 0 1,0 -2.6,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M40,40m-1.3,0a1.3,1.3 0 1,0 2.6,0a1.3,1.3 0 1,0 -2.6,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M45,40m-1.3,0a1.3,1.3 0 1,0 2.6,0a1.3,1.3 0 1,0 -2.6,0" />
+
+    <!-- prompt > -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M37,52L44,57L37,62" />
+
+    <!-- cursor _ -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M49,63H60" />
+
+    <!-- blueprint dimension line -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="0.9"
+        android:pathData="M30,76H78M30,73.5V78.5M78,73.5V78.5" />
+</vector>
