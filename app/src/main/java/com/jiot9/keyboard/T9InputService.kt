@@ -282,7 +282,7 @@ class T9InputService : InputMethodService() {
     }
 
     private fun updateStatus() {
-        statusView?.text = "Jio T9  |  case: ${caseLabel()}"
+        statusView?.text = "Key Mapper  |  case: ${caseLabel()}"
     }
 
     companion object {
