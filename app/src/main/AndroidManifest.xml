@@ -10,7 +10,9 @@
 
     <application
         android:allowBackup="true"
-        android:label="Jio T9 Keyboard"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="Key Mapper"
         android:theme="@android:style/Theme.DeviceDefault.Light">
 
         <activity
@@ -30,7 +32,7 @@
         <service
             android:name=".T9InputService"
             android:exported="true"
-            android:label="Jio T9 Keyboard"
+            android:label="Key Mapper"
             android:permission="android.permission.BIND_INPUT_METHOD">
             <intent-filter>
                 <action android:name="android.view.InputMethod" />
@@ -43,7 +45,7 @@
         <service
             android:name=".RemoteKeyService"
             android:exported="true"
-            android:label="Jio T9 App Buttons"
+            android:label="Key Mapper"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />
