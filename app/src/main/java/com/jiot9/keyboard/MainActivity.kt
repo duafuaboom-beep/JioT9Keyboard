@@ -1,6 +1,7 @@
 package com.jiot9.keyboard
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
@@ -64,6 +65,24 @@ class MainActivity : Activity() {
             setOnCheckedChangeListener { _, c -> Prefs.setEnabled(this@MainActivity, c) }
         })
 
+        // remote action keys
+        root.addView(label("\nRemote buttons for Backspace / Enter / Case", 18f))
+        val actions = listOf(
+            Prefs.ACT_DEL to "Backspace",
+            Prefs.ACT_ENTER to "Enter",
+            Prefs.ACT_CASE to "Case (Abc/abc/ABC)"
+        )
+        for ((act, title) in actions) {
+            val value = label(KeyEvent.keyCodeToString(Prefs.actionKey(this, act)), 13f)
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            row.addView(label(title, 15f).apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            row.addView(value)
+            row.addView(button("Change") { learnKey(act, title, value) })
+            root.addView(row)
+        }
+
         // multi-tap delay
         val delayLabel = label("", 15f)
         fun showDelay(ms: Int) { delayLabel.text = "\nMulti-tap delay: $ms ms" }
@@ -102,8 +121,9 @@ class MainActivity : Activity() {
             })
             root.addView(row)
         }
-        root.addView(button("Reset mapping to default") {
+        root.addView(button("Reset everything to default") {
             Prefs.resetMappings(this)
+            Prefs.resetActionKeys(this)
             recreate()
         })
 
@@ -115,8 +135,35 @@ class MainActivity : Activity() {
             "\nHow to type\n" +
             "- Press a number key repeatedly to cycle letters, then wait.\n" +
             "- Hold a number key to type the plain digit.\n" +
-            "- # cycles Abc / abc / ABC.\n" +
+            "- Use the Backspace / Enter / Case buttons you chose above.\n" +
             "- Back, Home, OK and arrow keys are never changed.", 14f))
+    }
+
+    private fun learnKey(act: Int, title: String, valueView: TextView) {
+        val blocked = setOf(
+            KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_HOME, KeyEvent.KEYCODE_APP_SWITCH,
+            KeyEvent.KEYCODE_POWER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER,
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_LEFT,
+            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_CENTER
+        )
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("$title button")
+            .setMessage("Now press the remote button you want to use.\n(Back, Home, OK, arrows and number keys can't be used.)")
+            .setNegativeButton("Cancel", null)
+            .create()
+        dialog.setOnKeyListener { d, keyCode, event ->
+            val isDigit = keyCode in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 ||
+                    keyCode in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9
+            if (event.action == KeyEvent.ACTION_DOWN && keyCode !in blocked && !isDigit) {
+                Prefs.setActionKey(this, act, keyCode)
+                valueView.text = KeyEvent.keyCodeToString(keyCode)
+                d.dismiss()
+                true
+            } else {
+                false
+            }
+        }
+        dialog.show()
     }
 
     override fun onResume() {
