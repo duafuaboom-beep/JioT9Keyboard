@@ -12,6 +12,9 @@ object Prefs {
     const val ACT_DEL = 1
     const val ACT_ENTER = 2
     const val ACT_CASE = 3
+    const val ACT_SYMBOL = 4
+
+    const val DEFAULT_SYMBOLS = ".,?!@-_':;/()&#"
 
     val DEFAULTS = mapOf(
         1 to "ABC", 2 to "DEF", 3 to "GHI", 4 to "JKL", 5 to "MNO",
@@ -32,6 +35,10 @@ object Prefs {
         e.apply()
     }
 
+    fun symbols(c: Context): String = sp(c).getString("symbols", DEFAULT_SYMBOLS) ?: ""
+    fun setSymbols(c: Context, v: String) = sp(c).edit().putString("symbols", v).apply()
+    fun resetSymbols(c: Context) = sp(c).edit().remove("symbols").apply()
+
     fun delay(c: Context): Int = sp(c).getInt("delay", 800)
     fun setDelay(c: Context, ms: Int) = sp(c).edit().putInt("delay", ms).apply()
 
@@ -41,11 +48,12 @@ object Prefs {
     fun caseMode(c: Context): Int = sp(c).getInt("case", CASE_AUTO)
     fun setCaseMode(c: Context, v: Int) = sp(c).edit().putInt("case", v).apply()
 
-    // ---- remote action keys (Backspace / Enter / Case) ----
+    // ---- remote action keys (Backspace / Enter / Case / Symbols) ----
 
     private fun defaultKey(act: Int): Int = when (act) {
         ACT_DEL -> KeyEvent.KEYCODE_PROG_RED
         ACT_ENTER -> KeyEvent.KEYCODE_PROG_GREEN
+        ACT_SYMBOL -> KeyEvent.KEYCODE_PROG_YELLOW
         else -> KeyEvent.KEYCODE_PROG_BLUE
     }
 
@@ -55,7 +63,7 @@ object Prefs {
         sp(c).edit().putInt("act_$act", keyCode).apply()
 
     fun actionFor(c: Context, keyCode: Int): Int {
-        for (a in listOf(ACT_DEL, ACT_ENTER, ACT_CASE)) {
+        for (a in listOf(ACT_DEL, ACT_ENTER, ACT_CASE, ACT_SYMBOL)) {
             if (actionKey(c, a) == keyCode) return a
         }
         return ACT_NONE
@@ -63,7 +71,7 @@ object Prefs {
 
     fun resetActionKeys(c: Context) {
         val e = sp(c).edit()
-        for (a in 1..3) e.remove("act_$a")
+        for (a in 1..4) e.remove("act_$a")
         e.apply()
     }
 }
