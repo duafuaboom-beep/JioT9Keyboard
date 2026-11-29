@@ -48,6 +48,9 @@ class MainActivity : Activity() {
             startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
         })
         root.addView(button("2. Switch to Jio T9 Keyboard") { imm.showInputMethodPicker() })
+        root.addView(button("Remote app buttons (Netflix, YouTube...)") {
+            startActivity(Intent(this, ShortcutsActivity::class.java))
+        })
 
         // key tester
         root.addView(label("\nKey tester", 18f))
@@ -66,11 +69,12 @@ class MainActivity : Activity() {
         })
 
         // remote action keys
-        root.addView(label("\nRemote buttons for Backspace / Enter / Case", 18f))
+        root.addView(label("\nRemote buttons for Backspace / Enter / Case / Symbols", 18f))
         val actions = listOf(
             Prefs.ACT_DEL to "Backspace",
             Prefs.ACT_ENTER to "Enter",
-            Prefs.ACT_CASE to "Case (Abc/abc/ABC)"
+            Prefs.ACT_CASE to "Case (Abc/abc/ABC)",
+            Prefs.ACT_SYMBOL to "Symbols"
         )
         for ((act, title) in actions) {
             val value = label(KeyEvent.keyCodeToString(Prefs.actionKey(this, act)), 13f)
@@ -82,6 +86,21 @@ class MainActivity : Activity() {
             row.addView(button("Change") { learnKey(act, title, value) })
             root.addView(row)
         }
+
+        // symbols list
+        root.addView(label("\nSymbols list (Symbols button cycles through these)", 15f))
+        root.addView(EditText(this).apply {
+            setText(Prefs.symbols(this@MainActivity))
+            setSingleLine()
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            addTextChangedListener(object : TextWatcher {
+                override fun afterTextChanged(s: Editable?) {
+                    Prefs.setSymbols(this@MainActivity, s?.toString() ?: "")
+                }
+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            })
+        })
 
         // multi-tap delay
         val delayLabel = label("", 15f)
@@ -124,6 +143,7 @@ class MainActivity : Activity() {
         root.addView(button("Reset everything to default") {
             Prefs.resetMappings(this)
             Prefs.resetActionKeys(this)
+            Prefs.resetSymbols(this)
             recreate()
         })
 
@@ -135,7 +155,7 @@ class MainActivity : Activity() {
             "\nHow to type\n" +
             "- Press a number key repeatedly to cycle letters, then wait.\n" +
             "- Hold a number key to type the plain digit.\n" +
-            "- Use the Backspace / Enter / Case buttons you chose above.\n" +
+            "- Red = Backspace, Green = Enter, Blue = Case, Yellow = Symbols (default).\n" +
             "- Back, Home, OK and arrow keys are never changed.", 14f))
     }
 
