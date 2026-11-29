@@ -75,11 +75,11 @@ class ShortcutsActivity : Activity() {
         status = label("", 15f)
         root.addView(status)
 
-        root.addView(button("1. Turn on Jio T9 in Accessibility settings") {
+        root.addView(button("1. Turn on Key Mapper in Accessibility settings") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         })
         root.addView(label(
-            "If the switch is greyed out: Settings > Apps > Jio T9 Keyboard > three dots (top right) > Allow restricted settings. Then try again.", 13f))
+            "If the switch is greyed out: Settings > Apps > Key Mapper > three dots (top right) > Allow restricted settings. Then try again.", 13f))
 
         root.addView(label("\n2. Add your shortcuts", 17f))
         root.addView(button("+ Add shortcut") { addShortcut() })
